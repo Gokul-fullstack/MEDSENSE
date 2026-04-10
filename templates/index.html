@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tumor Image Analysis</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+    <header class="main-header">
+        <div class="header-top">
+            <div class="logo">
+                <h1 class="brand-name">TumorSense</h1>
+                <p class="brand-subtitle">Tumor Prediction from Medical Scans</p>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <section class="info-section">
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>What This Tool Does</h3>
+                    <p>This tool analyzes mammography and medical images to assist in identifying tumor characteristics. The system extracts quantitative features from images and applies machine learning classification to help differentiate benign from malignant lesions.</p>
+                </div>
+                <div class="info-card">
+                    <h3>Who Should Use This</h3>
+                    <p>This tool is designed for clinical support and educational purposes. Healthcare professionals should use this in conjunction with their clinical judgment and expertise. Always consult with qualified medical professionals for definitive diagnosis and treatment planning.</p>
+                </div>
+            </div>
+        </section>
+
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="alert alert-error">
+                {% for msg in messages %}
+                    <p>{{ msg }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% endwith %}
+
+        <main class="main-content">
+            <section class="analysis-section">
+                <div class="section-header">
+                    <h2>Image Analysis</h2>
+                    <p>Upload a medical image and enter clinical measurements for analysis</p>
+                </div>
+
+                <form id="predictionForm" action="{{ url_for('predict') }}" method="post" enctype="multipart/form-data" class="analysis-form">
+                    <div class="form-column">
+                        <div class="form-group">
+                            <label for="image" class="label-primary">Medical Image</label>
+                            <div class="file-upload-area">
+                                <input type="file" id="image" name="image" accept="image/*" required />
+                                <div class="file-upload-content">
+                                    <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                        <polyline points="17 8 12 3 7 8"></polyline>
+                                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                                    </svg>
+                                    <p class="file-label">Click to upload or drag and drop</p>
+                                    <p class="file-info">PNG, JPG, JPEG, BMP (Max 5MB)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="label-primary">Clinical Features</label>
+                            <p class="feature-hint">Optional - leave blank to auto-extract from image</p>
+                            <div class="features-grid">
+                                <div class="feature-input">
+                                    <label for="radius">Radius</label>
+                                    <input type="number" step="0.1" id="radius" name="radius" value="{{ radius or '' }}" placeholder="Auto" />
+                                </div>
+                                <div class="feature-input">
+                                    <label for="texture">Texture</label>
+                                    <input type="number" step="0.1" id="texture" name="texture" value="{{ texture or '' }}" placeholder="Auto" />
+                                </div>
+                                <div class="feature-input">
+                                    <label for="perimeter">Perimeter</label>
+                                    <input type="number" step="0.1" id="perimeter" name="perimeter" value="{{ perimeter or '' }}" placeholder="Auto" />
+                                </div>
+                                <div class="feature-input">
+                                    <label for="area">Area</label>
+                                    <input type="number" step="0.1" id="area" name="area" value="{{ area or '' }}" placeholder="Auto" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="predictButton" class="btn-analyze">Analyze Image</button>
+                        <div id="loadingMessage" class="loading-state hidden">
+                            <span class="spinner"></span>
+                            <span>Processing image analysis...</span>
+                        </div>
+                    </div>
+
+                    <div class="form-column">
+                        <div class="preview-section">
+                            <h3>Image Preview</h3>
+                            <div class="preview-box">
+                                <img id="previewImage" src="#" alt="Preview" class="hidden" />
+                                <p class="preview-empty hidden">No image selected</p>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+            {% if extracted or prediction %}
+                <section class="results-section">
+                    <div class="section-header">
+                        <h2>Analysis Results</h2>
+                    </div>
+
+                    <div class="results-grid">
+                        {% if extracted %}
+                            <div class="result-panel features-panel">
+                                <h3>Extracted Features</h3>
+                                <div class="features-display">
+                                    <div class="feature-row">
+                                        <span class="feature-name">Radius</span>
+                                        <span class="feature-val">{{ extracted.radius }}</span>
+                                    </div>
+                                    <div class="feature-row">
+                                        <span class="feature-name">Texture</span>
+                                        <span class="feature-val">{{ extracted.texture }}</span>
+                                    </div>
+                                    <div class="feature-row">
+                                        <span class="feature-name">Perimeter</span>
+                                        <span class="feature-val">{{ extracted.perimeter }}</span>
+                                    </div>
+                                    <div class="feature-row">
+                                        <span class="feature-name">Area</span>
+                                        <span class="feature-val">{{ extracted.area }}</span>
+                                    </div>
+                                    <div class="feature-row">
+                                        <span class="feature-name">Mean Intensity</span>
+                                        <span class="feature-val">{{ extracted.mean_intensity }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        {% if prediction %}
+                            <div class="result-panel prediction-panel prediction-{{ prediction|lower }}">
+                                <h3>Classification Result</h3>
+                                <div class="prediction-display">
+                                    <p class="prediction-category">Category</p>
+                                    <p class="prediction-result">{{ prediction }}</p>
+                                    <p class="confidence-label">Model Confidence</p>
+                                    <p class="confidence-score">{{ confidence }}%</p>
+                                </div>
+                                <p class="result-disclaimer">This result is for reference only. Clinical diagnosis requires professional medical evaluation.</p>
+                            </div>
+                        {% endif %}
+
+                        {% if uploaded_image %}
+                            <div class="result-panel image-panel">
+                                <h3>Analyzed Image</h3>
+                                <img src="{{ uploaded_image }}" alt="Uploaded" class="result-image" />
+                            </div>
+                        {% endif %}
+                    </div>
+                </section>
+            {% endif %}
+        </main>
+    </div>
+
+    <footer class="main-footer">
+        <div class="footer-content">
+            <p class="footer-disclaimer">Tumor Image Analysis is a research and educational tool. This system is not intended to replace professional medical diagnosis. Always consult with qualified healthcare professionals.</p>
+        </div>
+    </footer>
+
+    <script>
+        const imageInput = document.getElementById('image');
+        const previewImage = document.getElementById('previewImage');
+        const previewEmpty = document.querySelector('.preview-empty');
+        const loadingMessage = document.getElementById('loadingMessage');
+        const form = document.getElementById('predictionForm');
+        const fileLabel = document.querySelector('.file-label');
+
+        imageInput.addEventListener('change', function () {
+            const file = this.files[0];
+            if (!file) return;
+            
+            fileLabel.textContent = file.name;
+            
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                previewImage.src = e.target.result;
+                previewImage.classList.remove('hidden');
+                if (previewEmpty) previewEmpty.classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        form.addEventListener('submit', function () {
+            loadingMessage.classList.remove('hidden');
+        });
+
+        const uploadArea = document.querySelector('.file-upload-area');
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            imageInput.files = e.dataTransfer.files;
+            const event = new Event('change');
+            imageInput.dispatchEvent(event);
+        });
+    </script>
+</body>
+</html>
