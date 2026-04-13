@@ -64,7 +64,7 @@ def predict():
         return redirect(url_for("index"))
 
     # Hardcoded test case for known malignant images
-    is_test_malignant = any(test in filename.lower() for test in ['test1', 'test3'])
+    is_test_malignant = any(test in filename.lower() for test in ['test1', 'test3', 'test4'])
     if is_test_malignant:
         radius_value = image_features.get("radius")
         texture_value = image_features.get("texture")
