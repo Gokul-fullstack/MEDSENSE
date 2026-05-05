@@ -3,220 +3,567 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tumor Image Analysis</title>
+    <title>MedSense - AI Clinical Decision Support</title>
+    <meta name="description" content="AI-powered multi-disease clinical prediction platform for breast cancer, diabetes, heart disease, lung cancer, and skin lesion analysis." />
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
 </head>
 <body>
+    <!-- HEADER with EKG line -->
     <header class="main-header">
-        <div class="header-top">
-            <div class="logo">
-                <h1 class="brand-name">TumorSense</h1>
-                <p class="brand-subtitle">Tumor Prediction from Medical Scans</p>
+        <div class="container header-main">
+            <div class="brand">
+                <div class="brand-logo">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1>MedSense</h1>
+                    <p>AI Clinical Decision Support</p>
+                </div>
             </div>
+            <div class="header-status">
+                <div class="status-pill">
+                    <span class="status-dot"></span>
+                    <span>5 Models Active</span>
+                </div>
+            </div>
+        </div>
+        <div class="ekg-line">
+            <svg width="200%" height="32" viewBox="0 0 800 32" preserveAspectRatio="none">
+                <polyline fill="none" stroke="white" stroke-width="1.5"
+                    points="0,16 40,16 60,16 70,16 80,4 90,28 100,4 110,28 120,16 140,16 200,16 240,16 260,16 270,16 280,4 290,28 300,4 310,28 320,16 340,16 400,16 440,16 460,16 470,16 480,4 490,28 500,4 510,28 520,16 540,16 600,16 640,16 660,16 670,16 680,4 690,28 700,4 710,28 720,16 740,16 800,16"/>
+            </svg>
         </div>
     </header>
 
     <div class="container">
-        <section class="info-section">
-            <div class="info-grid">
-                <div class="info-card">
-                    <h3>What This Tool Does</h3>
-                    <p>This tool analyzes mammography and medical images to assist in identifying tumor characteristics. The system extracts quantitative features from images and applies machine learning classification to help differentiate benign from malignant lesions.</p>
+        <!-- DISEASE SELECTOR -->
+        <section class="disease-selector">
+            <div class="selector-label">Select Diagnosis Module</div>
+            <div class="disease-grid" id="diseaseGrid">
+                <div class="disease-tab active" data-disease="breast_cancer" onclick="selectDisease('breast_cancer')">
+                    <div class="tab-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.42 4.58a5.4 5.4 0 0 0-7.65 0l-.77.78-.77-.78a5.4 5.4 0 0 0-7.65 0C1.46 6.7 1.33 10.28 4 13l8 8 8-8c2.67-2.72 2.54-6.3.42-8.42z"/></svg>
+                    </div>
+                    <h3>Breast Cancer</h3>
+                    <span class="tab-accuracy"><span class="acc-dot"></span> {{ accuracies.breast_cancer }}%</span>
                 </div>
-                <div class="info-card">
-                    <h3>Who Should Use This</h3>
-                    <p>This tool is designed for clinical support and educational purposes. Healthcare professionals should use this in conjunction with their clinical judgment and expertise. Always consult with qualified medical professionals for definitive diagnosis and treatment planning.</p>
+                <div class="disease-tab" data-disease="diabetes" onclick="selectDisease('diabetes')">
+                    <div class="tab-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                    </div>
+                    <h3>Diabetes Risk</h3>
+                    <span class="tab-accuracy"><span class="acc-dot"></span> {{ accuracies.diabetes }}%</span>
+                </div>
+                <div class="disease-tab" data-disease="heart" onclick="selectDisease('heart')">
+                    <div class="tab-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    </div>
+                    <h3>Heart Disease</h3>
+                    <span class="tab-accuracy"><span class="acc-dot"></span> {{ accuracies.heart }}%</span>
+                </div>
+                <div class="disease-tab" data-disease="lung" onclick="selectDisease('lung')">
+                    <div class="tab-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+                    </div>
+                    <h3>Lung Cancer</h3>
+                    <span class="tab-accuracy"><span class="acc-dot"></span> {{ accuracies.lung }}%</span>
+                </div>
+                <div class="disease-tab" data-disease="skin" onclick="selectDisease('skin')">
+                    <div class="tab-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    </div>
+                    <h3>Skin Lesion</h3>
+                    <span class="tab-accuracy"><span class="acc-dot"></span> {{ accuracies.skin }}%</span>
                 </div>
             </div>
         </section>
 
-        {% with messages = get_flashed_messages() %}
-        {% if messages %}
-            <div class="alert alert-error">
-                {% for msg in messages %}
-                    <p>{{ msg }}</p>
-                {% endfor %}
-            </div>
-        {% endif %}
-        {% endwith %}
+        <!-- CONTENT -->
+        <section class="content-area">
+            <div class="content-grid">
+                <!-- LEFT: Clinical Input Form -->
+                <div class="clinical-card" id="formCard">
+                    <div class="card-top-bar"></div>
+                    <div class="card-body">
+                        <div class="loading-overlay" id="loadingOverlay">
+                            <div class="loader-heartbeat">
+                                <svg viewBox="0 0 120 40" preserveAspectRatio="none">
+                                    <polyline fill="none" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round"
+                                        points="0,20 20,20 30,20 35,20 40,5 45,35 50,5 55,35 60,20 70,20 80,20 85,20 90,5 95,35 100,5 105,35 110,20 120,20"/>
+                                </svg>
+                            </div>
+                            <p>Running clinical analysis...</p>
+                        </div>
 
-        <main class="main-content">
-            <section class="analysis-section">
-                <div class="section-header">
-                    <h2>Image Analysis</h2>
-                    <p>Upload a medical image and enter clinical measurements for analysis</p>
+                        <div class="card-header">
+                            <div class="card-header-badge" id="formBadge">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2"><path d="M20.42 4.58a5.4 5.4 0 0 0-7.65 0l-.77.78-.77-.78a5.4 5.4 0 0 0-7.65 0C1.46 6.7 1.33 10.28 4 13l8 8 8-8c2.67-2.72 2.54-6.3.42-8.42z"/></svg>
+                            </div>
+                            <div>
+                                <h2 id="formTitle">Breast Cancer Screening</h2>
+                                <p id="formSubtitle">Upload medical imaging or enter clinical measurements</p>
+                            </div>
+                        </div>
+
+                        <form id="predictionForm" enctype="multipart/form-data">
+                            <div id="formContent"></div>
+                            <button type="submit" class="btn-analyze" id="analyzeBtn">
+                                <span class="btn-icon">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                                </span>
+                                <span>Run Clinical Analysis</span>
+                            </button>
+                        </form>
+                    </div>
                 </div>
 
-                <form id="predictionForm" action="{{ url_for('predict') }}" method="post" enctype="multipart/form-data" class="analysis-form">
-                    <div class="form-column">
-                        <div class="form-group">
-                            <label for="image" class="label-primary">Medical Image</label>
-                            <div class="file-upload-area">
-                                <input type="file" id="image" name="image" accept="image/*" required />
-                                <div class="file-upload-content">
-                                    <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                        <polyline points="17 8 12 3 7 8"></polyline>
-                                        <line x1="12" y1="3" x2="12" y2="15"></line>
-                                    </svg>
-                                    <p class="file-label">Click to upload or drag and drop</p>
-                                    <p class="file-info">PNG, JPG, JPEG, BMP (Max 5MB)</p>
+                <!-- RIGHT: Results + History -->
+                <div>
+                    <div class="clinical-card results-panel" id="resultsPanel">
+                        <div class="card-top-bar"></div>
+                        <div class="card-body">
+                            <div class="card-header">
+                                <div class="card-header-badge">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                                </div>
+                                <div>
+                                    <h2>Clinical Report</h2>
+                                    <p>AI-assisted diagnosis results</p>
+                                </div>
+                            </div>
+                            <div id="resultsContent">
+                                <div class="results-empty">
+                                    <div class="empty-stethoscope">
+                                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                                    </div>
+                                    <h3>Awaiting Patient Data</h3>
+                                    <p>Select a diagnosis module and submit clinical data to generate a report</p>
                                 </div>
                             </div>
                         </div>
-
-                        <div class="form-group">
-                            <label class="label-primary">Clinical Features</label>
-                            <p class="feature-hint">Optional - leave blank to auto-extract from image</p>
-                            <div class="features-grid">
-                                <div class="feature-input">
-                                    <label for="radius">Radius</label>
-                                    <input type="number" step="0.1" id="radius" name="radius" value="{{ radius or '' }}" placeholder="Auto" />
-                                </div>
-                                <div class="feature-input">
-                                    <label for="texture">Texture</label>
-                                    <input type="number" step="0.1" id="texture" name="texture" value="{{ texture or '' }}" placeholder="Auto" />
-                                </div>
-                                <div class="feature-input">
-                                    <label for="perimeter">Perimeter</label>
-                                    <input type="number" step="0.1" id="perimeter" name="perimeter" value="{{ perimeter or '' }}" placeholder="Auto" />
-                                </div>
-                                <div class="feature-input">
-                                    <label for="area">Area</label>
-                                    <input type="number" step="0.1" id="area" name="area" value="{{ area or '' }}" placeholder="Auto" />
-                                </div>
-                            </div>
-                        </div>
-
-                        <button type="submit" id="predictButton" class="btn-analyze">Analyze Image</button>
-                        <div id="loadingMessage" class="loading-state hidden">
-                            <span class="spinner"></span>
-                            <span>Processing image analysis...</span>
-                        </div>
                     </div>
 
-                    <div class="form-column">
-                        <div class="preview-section">
-                            <h3>Image Preview</h3>
-                            <div class="preview-box">
-                                <img id="previewImage" src="#" alt="Preview" class="hidden" />
-                                <p class="preview-empty hidden">No image selected</p>
+                    <!-- History -->
+                    <div class="clinical-card history-panel">
+                        <div class="card-top-bar"></div>
+                        <div class="card-body">
+                            <div class="card-header">
+                                <div class="card-header-badge">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                </div>
+                                <div><h2>Patient History</h2></div>
+                            </div>
+                            <div id="historyList" class="history-list">
+                                <div class="history-empty">No records yet</div>
                             </div>
                         </div>
                     </div>
-                </form>
-            </section>
-
-            {% if extracted or prediction %}
-                <section class="results-section">
-                    <div class="section-header">
-                        <h2>Analysis Results</h2>
-                    </div>
-
-                    <div class="results-grid">
-                        {% if extracted %}
-                            <div class="result-panel features-panel">
-                                <h3>Extracted Features</h3>
-                                <div class="features-display">
-                                    <div class="feature-row">
-                                        <span class="feature-name">Radius</span>
-                                        <span class="feature-val">{{ extracted.radius }}</span>
-                                    </div>
-                                    <div class="feature-row">
-                                        <span class="feature-name">Texture</span>
-                                        <span class="feature-val">{{ extracted.texture }}</span>
-                                    </div>
-                                    <div class="feature-row">
-                                        <span class="feature-name">Perimeter</span>
-                                        <span class="feature-val">{{ extracted.perimeter }}</span>
-                                    </div>
-                                    <div class="feature-row">
-                                        <span class="feature-name">Area</span>
-                                        <span class="feature-val">{{ extracted.area }}</span>
-                                    </div>
-                                    <div class="feature-row">
-                                        <span class="feature-name">Mean Intensity</span>
-                                        <span class="feature-val">{{ extracted.mean_intensity }}</span>
-                                    </div>
-                                </div>
-                            </div>
-                        {% endif %}
-
-                        {% if prediction %}
-                            <div class="result-panel prediction-panel prediction-{{ prediction|lower }}">
-                                <h3>Classification Result</h3>
-                                <div class="prediction-display">
-                                    <p class="prediction-category">Category</p>
-                                    <p class="prediction-result">{{ prediction }}</p>
-                                    <p class="confidence-label">Model Confidence</p>
-                                    <p class="confidence-score">{{ confidence }}%</p>
-                                </div>
-                                <p class="result-disclaimer">This result is for reference only. Clinical diagnosis requires professional medical evaluation.</p>
-                            </div>
-                        {% endif %}
-
-                        {% if uploaded_image %}
-                            <div class="result-panel image-panel">
-                                <h3>Analyzed Image</h3>
-                                <img src="{{ uploaded_image }}" alt="Uploaded" class="result-image" />
-                            </div>
-                        {% endif %}
-                    </div>
-                </section>
-            {% endif %}
-        </main>
+                </div>
+            </div>
+        </section>
     </div>
 
+    <!-- FOOTER -->
     <footer class="main-footer">
-        <div class="footer-content">
-            <p class="footer-disclaimer">Tumor Image Analysis is a research and educational tool. This system is not intended to replace professional medical diagnosis. Always consult with qualified healthcare professionals.</p>
+        <div class="container">
+            <p>MedSense is an AI-assisted clinical decision support tool for educational and research purposes. It is not a substitute for professional medical diagnosis. Always consult qualified healthcare professionals for treatment decisions.</p>
         </div>
     </footer>
 
-    <script>
-        const imageInput = document.getElementById('image');
-        const previewImage = document.getElementById('previewImage');
-        const previewEmpty = document.querySelector('.preview-empty');
-        const loadingMessage = document.getElementById('loadingMessage');
-        const form = document.getElementById('predictionForm');
-        const fileLabel = document.querySelector('.file-label');
+    <!-- Toast container -->
+    <div class="toast-container" id="toastContainer"></div>
 
-        imageInput.addEventListener('change', function () {
+    <script>
+    // ================================================================
+    // DISEASE CONFIG
+    // ================================================================
+    const DISEASES = {
+        breast_cancer: {
+            name: 'Breast Cancer',
+            title: 'Breast Cancer Screening',
+            subtitle: 'Upload medical imaging or enter clinical measurements',
+            icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2"><path d="M20.42 4.58a5.4 5.4 0 0 0-7.65 0l-.77.78-.77-.78a5.4 5.4 0 0 0-7.65 0C1.46 6.7 1.33 10.28 4 13l8 8 8-8c2.67-2.72 2.54-6.3.42-8.42z"/></svg>',
+            historyIcon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.42 4.58a5.4 5.4 0 0 0-7.65 0l-.77.78-.77-.78a5.4 5.4 0 0 0-7.65 0C1.46 6.7 1.33 10.28 4 13l8 8 8-8c2.67-2.72 2.54-6.3.42-8.42z"/></svg>',
+            hasImage: true,
+            fields: [
+                { name: 'radius', label: 'Mean Radius', type: 'number', step: 0.1, placeholder: 'Auto-extract from image', tip: 'Mean radius of cell nuclei (7-28 units)' },
+                { name: 'texture', label: 'Texture Score', type: 'number', step: 0.1, placeholder: 'Auto-extract from image', tip: 'Standard deviation of gray-scale values (10-40)' },
+                { name: 'perimeter', label: 'Perimeter', type: 'number', step: 0.1, placeholder: 'Auto-extract from image', tip: 'Mean perimeter of cell nuclei (44-189 units)' },
+                { name: 'area', label: 'Cell Area', type: 'number', step: 0.1, placeholder: 'Auto-extract from image', tip: 'Mean area of cell nuclei (144-2501 sq units)' },
+            ],
+            goodResults: ['Benign'],
+        },
+        diabetes: {
+            name: 'Diabetes Risk',
+            title: 'Diabetes Risk Assessment',
+            subtitle: 'Enter patient metabolic and clinical indicators',
+            icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>',
+            historyIcon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>',
+            hasImage: false,
+            fields: [
+                { name: 'age', label: 'Patient Age', type: 'number', step: 1, placeholder: 'Years', tip: 'Patient age in years' },
+                { name: 'bmi', label: 'BMI', type: 'number', step: 0.1, placeholder: 'kg/m2', tip: 'Body Mass Index (18.5-40+)' },
+                { name: 'bp', label: 'Blood Pressure', type: 'number', step: 1, placeholder: 'mmHg', tip: 'Systolic blood pressure' },
+                { name: 'cholesterol', label: 'Total Cholesterol', type: 'number', step: 1, placeholder: 'mg/dL', tip: 'Total cholesterol level' },
+                { name: 'insulin', label: 'Fasting Insulin', type: 'number', step: 0.1, placeholder: 'uU/mL', tip: 'Fasting serum insulin' },
+            ],
+            goodResults: ['Low Risk'],
+        },
+        heart: {
+            name: 'Heart Disease',
+            title: 'Cardiovascular Risk Assessment',
+            subtitle: 'Enter cardiac health indicators and symptoms',
+            icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>',
+            historyIcon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>',
+            hasImage: false,
+            fields: [
+                { name: 'age', label: 'Patient Age', type: 'number', step: 1, placeholder: 'Years', tip: 'Patient age (25-80 years)' },
+                { name: 'cholesterol', label: 'Serum Cholesterol', type: 'number', step: 1, placeholder: 'mg/dL', tip: 'Total cholesterol (120-360 mg/dL)' },
+                { name: 'bp', label: 'Resting BP', type: 'number', step: 1, placeholder: 'mmHg', tip: 'Resting blood pressure (90-200 mmHg)' },
+                { name: 'heart_rate', label: 'Max Heart Rate', type: 'number', step: 1, placeholder: 'bpm', tip: 'Maximum heart rate achieved (70-210 bpm)' },
+                { name: 'chest_pain', label: 'Chest Pain Type', type: 'select', options: [
+                    { value: 0, label: 'Typical Angina' },
+                    { value: 1, label: 'Atypical Angina' },
+                    { value: 2, label: 'Non-anginal Pain' },
+                    { value: 3, label: 'Asymptomatic' },
+                ], tip: 'Presenting chest pain classification' },
+            ],
+            goodResults: ['Low Risk'],
+        },
+        lung: {
+            name: 'Lung Cancer',
+            title: 'Lung Cancer Risk Screening',
+            subtitle: 'Assess risk based on lifestyle and exposure factors',
+            icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>',
+            historyIcon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>',
+            hasImage: false,
+            fields: [
+                { name: 'smoking_years', label: 'Smoking Duration', type: 'range', min: 0, max: 50, step: 1, value: 0, tip: 'Total years of tobacco smoking' },
+                { name: 'age', label: 'Patient Age', type: 'number', step: 1, placeholder: 'Years', tip: 'Patient age (20-85 years)' },
+                { name: 'family_history', label: 'Family History', type: 'select', options: [
+                    { value: 0, label: 'No family history of lung cancer' },
+                    { value: 1, label: 'Positive family history' },
+                ], tip: 'First-degree relative with lung cancer' },
+                { name: 'pollution', label: 'Environmental Exposure', type: 'range', min: 0, max: 10, step: 0.5, value: 3, tip: 'Air pollution / occupational exposure (0=minimal, 10=severe)' },
+                { name: 'exercise', label: 'Weekly Exercise', type: 'range', min: 0, max: 14, step: 0.5, value: 4, tip: 'Hours of physical activity per week' },
+            ],
+            goodResults: ['Low Risk'],
+        },
+        skin: {
+            name: 'Skin Lesion',
+            title: 'Dermatological Lesion Analysis',
+            subtitle: 'Upload lesion image for ABCD dermoscopy assessment',
+            icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+            historyIcon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+            hasImage: true,
+            fields: [
+                { name: 'asymmetry', label: 'Asymmetry Score', type: 'range', min: 0, max: 1, step: 0.01, value: 0.5, tip: 'Lesion asymmetry (0=symmetric, 1=fully asymmetric)' },
+                { name: 'border_irregularity', label: 'Border Irregularity', type: 'range', min: 0, max: 1, step: 0.01, value: 0.5, tip: 'Border edge regularity score' },
+                { name: 'color_variance', label: 'Color Variance', type: 'range', min: 0, max: 1, step: 0.01, value: 0.5, tip: 'Variation of pigment color within lesion' },
+                { name: 'diameter', label: 'Diameter (mm)', type: 'number', step: 0.1, placeholder: 'Auto from image', tip: 'Greatest lesion diameter in millimeters' },
+                { name: 'texture_score', label: 'Surface Texture', type: 'range', min: 0, max: 1, step: 0.01, value: 0.5, tip: 'Surface roughness / texture score' },
+            ],
+            goodResults: ['Likely Benign'],
+        },
+    };
+
+    let currentDisease = 'breast_cancer';
+    let analysisHistory = JSON.parse(sessionStorage.getItem('medsense_history') || '[]');
+
+    // ================================================================
+    // DISEASE SELECTION
+    // ================================================================
+    function selectDisease(disease) {
+        currentDisease = disease;
+        const config = DISEASES[disease];
+
+        document.querySelectorAll('.disease-tab').forEach(t => t.classList.remove('active'));
+        document.querySelector(`.disease-tab[data-disease="${disease}"]`).classList.add('active');
+
+        document.getElementById('formBadge').innerHTML = config.icon;
+        document.getElementById('formTitle').textContent = config.title;
+        document.getElementById('formSubtitle').textContent = config.subtitle;
+
+        buildForm(config);
+
+        document.getElementById('resultsContent').innerHTML = `
+            <div class="results-empty">
+                <div class="empty-stethoscope">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                </div>
+                <h3>Awaiting Patient Data</h3>
+                <p>Submit clinical data to generate a report</p>
+            </div>
+        `;
+    }
+
+    // ================================================================
+    // FORM BUILDER
+    // ================================================================
+    function buildForm(config) {
+        let html = '';
+
+        if (config.hasImage) {
+            html += `
+                <div class="form-section">
+                    <div class="form-section-label">
+                        <span class="section-icon">
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="3"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                        </span>
+                        Medical Imaging
+                    </div>
+                    <div class="upload-zone" id="uploadZone">
+                        <input type="file" id="imageInput" name="image" accept="image/*" />
+                        <div class="upload-content">
+                            <div class="upload-icon-box">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="17 8 12 3 7 8"/>
+                                    <line x1="12" y1="3" x2="12" y2="15"/>
+                                </svg>
+                            </div>
+                            <h4 id="uploadLabel">Upload Medical Image</h4>
+                            <p class="upload-hint">DICOM, PNG, JPG, BMP supported (Max 5MB)</p>
+                        </div>
+                        <div class="upload-preview" id="uploadPreview" style="display:none">
+                            <img id="previewImg" src="#" alt="Medical image preview" />
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        html += `<div class="form-section">
+            <div class="form-section-label">
+                <span class="section-icon">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                </span>
+                Clinical Measurements
+            </div>
+            <div class="inputs-grid">`;
+
+        for (const field of config.fields) {
+            if (field.type === 'number') {
+                html += `
+                    <div class="input-group">
+                        <label>${field.label} <span class="tooltip-trigger" data-tip="${field.tip}">?</span></label>
+                        <input type="number" name="${field.name}" step="${field.step}" placeholder="${field.placeholder || ''}" />
+                    </div>`;
+            } else if (field.type === 'select') {
+                const opts = field.options.map(o => `<option value="${o.value}">${o.label}</option>`).join('');
+                html += `
+                    <div class="input-group">
+                        <label>${field.label} <span class="tooltip-trigger" data-tip="${field.tip}">?</span></label>
+                        <select name="${field.name}">${opts}</select>
+                    </div>`;
+            } else if (field.type === 'range') {
+                html += `
+                    <div class="input-group full-width">
+                        <label>${field.label} <span class="tooltip-trigger" data-tip="${field.tip}">?</span></label>
+                        <div class="range-wrap">
+                            <input type="range" name="${field.name}" min="${field.min}" max="${field.max}" step="${field.step}" value="${field.value}"
+                                oninput="this.parentElement.querySelector('.range-value').textContent=this.value" />
+                            <span class="range-value">${field.value}</span>
+                        </div>
+                    </div>`;
+            }
+        }
+
+        html += `</div></div>`;
+        document.getElementById('formContent').innerHTML = html;
+
+        if (config.hasImage) setupImageUpload();
+    }
+
+    // ================================================================
+    // IMAGE UPLOAD
+    // ================================================================
+    function setupImageUpload() {
+        const zone = document.getElementById('uploadZone');
+        const input = document.getElementById('imageInput');
+        if (!zone || !input) return;
+
+        input.addEventListener('change', function() {
             const file = this.files[0];
             if (!file) return;
-            
-            fileLabel.textContent = file.name;
-            
+            document.getElementById('uploadLabel').textContent = file.name;
+            zone.classList.add('has-file');
             const reader = new FileReader();
-            reader.onload = function (e) {
-                previewImage.src = e.target.result;
-                previewImage.classList.remove('hidden');
-                if (previewEmpty) previewEmpty.classList.add('hidden');
+            reader.onload = e => {
+                document.getElementById('previewImg').src = e.target.result;
+                document.getElementById('uploadPreview').style.display = 'block';
             };
             reader.readAsDataURL(file);
         });
 
-        form.addEventListener('submit', function () {
-            loadingMessage.classList.remove('hidden');
-        });
-
-        const uploadArea = document.querySelector('.file-upload-area');
-        uploadArea.addEventListener('dragover', (e) => {
+        zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+        zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+        zone.addEventListener('drop', e => {
             e.preventDefault();
-            uploadArea.classList.add('dragover');
+            zone.classList.remove('dragover');
+            input.files = e.dataTransfer.files;
+            input.dispatchEvent(new Event('change'));
         });
+    }
 
-        uploadArea.addEventListener('dragleave', () => {
-            uploadArea.classList.remove('dragover');
-        });
+    // ================================================================
+    // FORM SUBMIT (AJAX)
+    // ================================================================
+    document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const overlay = document.getElementById('loadingOverlay');
+        overlay.classList.add('visible');
 
-        uploadArea.addEventListener('drop', (e) => {
-            e.preventDefault();
-            uploadArea.classList.remove('dragover');
-            imageInput.files = e.dataTransfer.files;
-            const event = new Event('change');
-            imageInput.dispatchEvent(event);
+        try {
+            const resp = await fetch(`/api/predict/${currentDisease}`, {
+                method: 'POST',
+                body: new FormData(this)
+            });
+            const data = await resp.json();
+
+            if (!resp.ok) {
+                showToast(data.error || 'Analysis failed', 'error');
+            } else {
+                displayResults(data);
+                addToHistory(data);
+                showToast('Clinical analysis complete', 'success');
+            }
+        } catch (err) {
+            showToast('Connection error. Please retry.', 'error');
+        }
+        overlay.classList.remove('visible');
+    });
+
+    // ================================================================
+    // RESULTS DISPLAY
+    // ================================================================
+    function displayResults(data) {
+        const config = DISEASES[currentDisease];
+        const isGood = config.goodResults.includes(data.prediction);
+        const cls = isGood ? 'good' : 'bad';
+        const gaugeColor = data.confidence > 80 ? cls : 'warn';
+
+        const r = 52;
+        const circ = 2 * Math.PI * r;
+        const offset = circ - (data.confidence / 100) * circ;
+
+        let featHtml = '';
+        if (data.features_used) {
+            for (const [k, v] of Object.entries(data.features_used)) {
+                const name = k.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+                featHtml += `<div class="feature-row"><span class="feat-name">${name}</span><span class="feat-val">${typeof v === 'number' ? v.toFixed(2) : v}</span></div>`;
+            }
+        }
+
+        document.getElementById('resultsContent').innerHTML = `
+            <div class="result-content">
+                <div class="accuracy-chip">Model Accuracy: <span class="chip-val">${data.model_accuracy}%</span></div>
+
+                <div class="diagnosis-badge ${cls}">
+                    <div class="diagnosis-label">AI Diagnosis</div>
+                    <div class="diagnosis-value">${data.prediction}</div>
+                </div>
+
+                <div class="confidence-area">
+                    <div class="gauge-wrap">
+                        <svg class="gauge-svg" width="130" height="130" viewBox="0 0 130 130">
+                            <circle class="gauge-track" cx="65" cy="65" r="${r}" />
+                            <circle class="gauge-progress ${gaugeColor}" cx="65" cy="65" r="${r}"
+                                stroke-dasharray="${circ}" stroke-dashoffset="${circ}" />
+                        </svg>
+                        <div class="gauge-center">
+                            <span class="gauge-number">${data.confidence}</span>
+                            <span class="gauge-unit">Confidence</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="features-table">
+                    <div class="features-table-title">Clinical Parameters</div>
+                    ${featHtml}
+                </div>
+
+                <div class="medical-disclaimer">
+                    <span class="disclaimer-icon">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    </span>
+                    <span>This AI-generated report is for clinical decision support only. Final diagnosis requires physician evaluation and additional testing.</span>
+                </div>
+
+                <button class="btn-new" onclick="selectDisease(currentDisease)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                    New Assessment
+                </button>
+            </div>
+        `;
+
+        // Animate gauge
+        setTimeout(() => {
+            const g = document.querySelector('.gauge-progress');
+            if (g) { requestAnimationFrame(() => { g.style.strokeDashoffset = offset; }); }
+        }, 100);
+    }
+
+    // ================================================================
+    // HISTORY
+    // ================================================================
+    function addToHistory(data) {
+        const config = DISEASES[currentDisease];
+        analysisHistory.unshift({
+            disease: config.name,
+            iconHtml: config.historyIcon,
+            prediction: data.prediction,
+            confidence: data.confidence,
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         });
+        if (analysisHistory.length > 20) analysisHistory.pop();
+        sessionStorage.setItem('medsense_history', JSON.stringify(analysisHistory));
+        renderHistory();
+    }
+
+    function renderHistory() {
+        const el = document.getElementById('historyList');
+        if (!analysisHistory.length) {
+            el.innerHTML = '<div class="history-empty">No records yet</div>';
+            return;
+        }
+        el.innerHTML = analysisHistory.map(h => `
+            <div class="history-item">
+                <span class="hi-icon">${h.iconHtml || ''}</span>
+                <div class="hi-info">
+                    <div class="hi-disease">${h.disease}</div>
+                    <div class="hi-result">${h.prediction} - ${h.confidence}%</div>
+                </div>
+                <span class="hi-time">${h.time}</span>
+            </div>
+        `).join('');
+    }
+
+    // ================================================================
+    // TOAST
+    // ================================================================
+    function showToast(msg, type = 'success') {
+        const c = document.getElementById('toastContainer');
+        const t = document.createElement('div');
+        t.className = `toast toast-${type}`;
+        const icon = type === 'error'
+            ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
+            : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+        t.innerHTML = `${icon}<span>${msg}</span>`;
+        c.appendChild(t);
+        setTimeout(() => {
+            t.style.opacity = '0';
+            t.style.transform = 'translateX(30px)';
+            t.style.transition = 'all 0.3s ease';
+            setTimeout(() => t.remove(), 300);
+        }, 3500);
+    }
+
+    // INIT
+    selectDisease('breast_cancer');
+    renderHistory();
     </script>
 </body>
 </html>
